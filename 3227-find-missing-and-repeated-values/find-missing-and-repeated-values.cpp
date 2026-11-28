@@ -1,28 +1,28 @@
 class Solution {
 public:
-    vector<int> findMissingAndRepeatedValues(vector<vector<int>>& v) {
-        int n=v.size();
-        map<int,int>m;
-        for(int i=0;i<n;i++) {
-            for(int j=0;j<n;j++) {
-                m[v[i][j]]++;
+    vector<int> findMissingAndRepeatedValues(vector<vector<int>>& grid) {
+        int n = grid.size();
+        int N = n * n;
+
+        long long gsum = 0;
+        long long gsqsum = 0;
+
+        for(int i = 0; i < n; i++) {
+            for(int j = 0; j < n; j++) {
+                gsum += grid[i][j];
+                gsqsum += 1LL * grid[i][j] * grid[i][j];
             }
         }
-        int a=-1,b=-1;
-        for(int i=1;i<=n*n;i++) {
-            
-            if(m[i]==2) {
-                a=i;
-            } else {
-                if(m[i]==0) {
-                    b=i;
-                }
-            }
-        }
-        vector<int>ans;
-        
-        ans.push_back(a);
-        ans.push_back(b);
-        return ans;
+
+        long long sum = 1LL * N * (N + 1) / 2;
+        long long sqsum = 1LL * N * (N + 1) * (2 * N + 1) / 6;
+
+        long long sqdiff = gsqsum - sqsum;
+        long long diff = gsum - sum;
+
+        int a = (sqdiff / diff + diff) / 2;
+        int b = (sqdiff / diff - diff) / 2;
+
+        return {a, b};
     }
 };
