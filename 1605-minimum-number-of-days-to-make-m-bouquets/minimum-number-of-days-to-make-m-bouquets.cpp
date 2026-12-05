@@ -1,49 +1,47 @@
 class Solution {
 public:
+    bool f(int mid, int m, int k, vector<int> &bloom){
 
-    bool f(int mid, vector<int> &nums, int m, int k){
-
-        int n = nums.size();
-        int temp=0, cnt=0;
+        int bouq = 0;
+        int cnt = 0;
+        int n = bloom.size();
 
         for(int i=0;i<n;i++){
-            if(cnt >= m) return true;
-            
-            if(nums[i]<=mid){
-                temp++;
+            if(bloom[i] <= mid){
+                bouq ++;
             }else{
-                temp=0;
+                bouq=0;
             }
-            if(temp == k){
-                    cnt++;
-                    temp=0;
-            } 
+            if(bouq == k){
+                cnt++;
+                bouq=0;
+            }
         }
 
-        return cnt>=m ? true : false;
+        return cnt >= m;
     }
-    int minDays(vector<int>& nums, int m, int k) {
+    int minDays(vector<int>& bloom, int m, int k) {
         
+        int n = bloom.size();
 
-        int n = nums.size();
-        if((long)m*k > n) return -1;
+        if(1LL * m * k > n)
+            return -1;
 
-        int low = *min_element(nums.begin(),nums.end());
-        int high = *max_element(nums.begin(),nums.end());
+        int low = *min_element(bloom.begin(),bloom.end());
+        int high = *max_element(bloom.begin(),bloom.end());
 
-        int ans = -1;
+        int ans = high;
 
-        while(low<=high){
+        while(low <= high){
+            int mid = (low + high)/2;
 
-            int mid = low + (high-low)/2;
-            if(f(mid, nums, m,k)){
+            if(f(mid,m,k,bloom)){
                 ans = mid;
                 high = mid-1;
-            }else{
+            }else
                 low = mid+1;
-            }
         }
-
         return ans;
     }
+
 };
