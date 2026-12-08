@@ -1,39 +1,50 @@
 class Solution {
 public:
+    bool f(vector<int>& books, long long limit, int stud){ 
+            int k = 1; 
+            long long pages = 0; 
 
-    bool f(int mid, int k, vector<int> &nums){
+            for(int i = 0; i < books.size(); i++){ 
+                if(pages + books[i] <= limit){ 
+                    pages = pages + books[i]; 
+                } 
+                else{ 
+                    k++; 
+                    pages = books[i]; 
+                    if(k > stud){ 
+                        return false; 
+                    } 
+                } 
+            } 
+            return true; 
+        } 
+    int splitArray(vector<int>& arr, int k) {
+        int n = arr.size(); 
+        if(n < k){ 
+            return -1; 
+        } 
 
-        int cnt = 1,sum=0;
-        for(int i=0;i<nums.size();i++){
-            if(sum + nums[i] <= mid){
-                sum+=nums[i];
-            }else{
-                cnt++;
-                sum=nums[i];
-            }
-        }
+        long long low = 0;
+        long long high = 0;
 
-        return cnt<=k ? true : false;
-    }
-    int splitArray(vector<int>& nums, int k) {
-        int n = nums.size();
+        for(int i = 0; i < n; i++){ 
+            low = max(low, (long long)arr[i]); 
+            high += arr[i]; 
+        } 
 
-        int l = *max_element(nums.begin(),nums.end());
-        int h = accumulate(nums.begin(),nums.end(),0);
+        long long res = -1; 
+        while(low <= high){ 
+            long long guess = low + (high - low) / 2; 
 
-        int ans = h;
-
-        while(l<=h){
-            int m = l+ (h-l)/2;
-
-            if(f(m,k,nums)){
-                ans = m;
-                h = m-1;
-            }else{
-                l = m+1;
-            }
-        }
-
-        return ans;
+            if(f(arr, guess, k)){ 
+                res = guess; 
+                high = guess - 1; 
+            } 
+            else{ 
+                low = guess + 1; 
+            } 
+        } 
+        
+        return (int)res; 
     }
 };
