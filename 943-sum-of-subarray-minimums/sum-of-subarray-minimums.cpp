@@ -1,41 +1,60 @@
-using ll = long long;
-const int MOD = 1e9 + 7;
 
 class Solution {
 public:
-    int sumSubarrayMins(vector<int>& nums) {
-        int length = nums.size();
-        vector<int> left(length, -1);
-        vector<int> right(length, length);
-        stack<int> stk;
+    vector<int> Pse(vector<int> &nums, int n) {
+        vector<int> ans(n, -1);
+        stack<int> st;
 
-        for (int i = 0; i < length; ++i) {
-            while (!stk.empty() && nums[stk.top()] >= nums[i]) {
-                stk.pop();
-            }
-            if (!stk.empty()) {
-                left[i] = stk.top();
-            }
-            stk.push(i);
+        for(int i = 0; i < n; i++) {
+            while(!st.empty() && nums[i] <= nums[st.top()])
+                st.pop();
+
+            if(st.empty())
+                ans[i] = -1;
+            else
+                ans[i] = st.top();
+
+            st.push(i);
         }
 
-        stk = stack<int>();
+        return ans;
+    }
 
-        for (int i = length - 1; i >= 0; --i) {
-            while (!stk.empty() && nums[stk.top()] > nums[i]) {
-                stk.pop();
-            }
-            if (!stk.empty()) {
-                right[i] = stk.top();
-            }
-            stk.push(i);
+    vector<int> Nse(vector<int> &nums, int n) {
+        vector<int> ans(n, n);
+        stack<int> st;
+
+        for(int i = n-1; i >= 0; i--) {
+            while(!st.empty() && nums[i] < nums[st.top()])
+                st.pop();
+
+            if(st.empty())
+                ans[i] = n;
+            else
+                ans[i] = st.top();
+
+            st.push(i);
         }
 
-        ll sum = 0;
+        return ans;
+    }
 
-        for (int i = 0; i < length; ++i) {
-            sum += static_cast<ll>(i - left[i]) * (right[i] - i) * nums[i] % MOD;
-            sum %= MOD;
+    int sumSubarrayMins(vector<int>& arr) {
+        int n = arr.size();
+
+        vector<int> pse = Pse(arr, n);
+        vector<int> nse = Nse(arr, n);
+
+        long long sum = 0;
+        const int mod = 1e9+7;
+
+        for(int i = 0; i < n; i++) {
+            long long left = i - pse[i];
+            long long right = nse[i] - i;
+
+            long long contribution = (left * right % mod * arr[i]) % mod;
+
+            sum = (sum + contribution) % mod;
         }
 
         return sum;
